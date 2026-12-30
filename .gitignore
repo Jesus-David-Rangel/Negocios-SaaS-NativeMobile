@@ -1,0 +1,15 @@
+.DS_Store
+*.apk
+*.aab
+*.ipa
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+android/.gradle/
+android/**/build/
+android/local.properties
+ios/build/
+xcuserdata/
+web/node_modules/
+build/

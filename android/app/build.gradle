@@ -1,0 +1,36 @@
+plugins { id "com.android.application" }
+
+def version = new Properties()
+rootProject.file("../version.properties").withInputStream { version.load(it) }
+def ks = System.getenv("ANDROID_KEYSTORE_FILE")
+
+android {
+    namespace "co.jesusrangel.negocios"
+    compileSdk 35
+    defaultConfig {
+        applicationId "co.jesusrangel.negocios"
+        minSdk 26
+        targetSdk 35
+        versionCode version.versionCode.toInteger()
+        versionName version.versionName
+    }
+    // La web compilada se empaqueta directamente: no hay copias.
+    sourceSets { main { assets.srcDirs = ["../../web/dist"] } }
+    signingConfigs {
+        release {
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ks) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

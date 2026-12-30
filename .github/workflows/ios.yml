@@ -1,0 +1,53 @@
+name: iOS
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+jobs:
+  build:
+    runs-on: macos-15
+    env:
+      P12_B64: ${{ secrets.IOS_CERT_P12_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar sin firma
+        run: |
+          scripts/build-ios.sh
+          python3 web/build.py --check
+      - uses: actions/upload-artifact@v4
+        with: { name: Negocios-ipa-sin-firmar, path: build/Negocios-sin-firmar.ipa }
+      - name: IPA firmado (solo con credenciales Apple)
+        if: env.P12_B64 != ''
+        env:
+          P12_PASSWORD: ${{ secrets.IOS_CERT_PASSWORD }}
+          PROFILE_B64: ${{ secrets.IOS_PROFILE_BASE64 }}
+          PROFILE_NAME: ${{ secrets.IOS_PROFILE_NAME }}
+          TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+          METHOD: ${{ vars.IOS_EXPORT_METHOD || 'release-testing' }}
+        run: |
+          KC="$RUNNER_TEMP/s.keychain-db"; PW=$(uuidgen)
+          security create-keychain -p "$PW" "$KC"; security unlock-keychain -p "$PW" "$KC"
+          echo "$P12_B64" | base64 -d > "$RUNNER_TEMP/c.p12"
+          security import "$RUNNER_TEMP/c.p12" -k "$KC" -P "$P12_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$PW" "$KC"
+          security list-keychains -d user -s "$KC" login.keychain-db
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          echo "$PROFILE_B64" | base64 -d > "$HOME/Library/MobileDevice/Provisioning Profiles/n.mobileprovision"
+          source version.properties
+          xcodebuild -project ios/Negocios.xcodeproj -scheme Negocios -configuration Release MARKETING_VERSION="$versionName" -destination 'generic/platform=iOS' \
+            -archivePath build/N.xcarchive CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="$TEAM_ID" \
+            PROVISIONING_PROFILE_SPECIFIER="$PROFILE_NAME" CODE_SIGN_IDENTITY="Apple Distribution" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" archive
+          cat > export.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plist version="1.0"><dict>
+          <key>method</key><string>$METHOD</string><key>teamID</key><string>$TEAM_ID</string>
+          <key>signingStyle</key><string>manual</string>
+          <key>provisioningProfiles</key><dict><key>co.jesusrangel.negocios</key><string>$PROFILE_NAME</string></dict>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath build/N.xcarchive -exportPath build/ipa -exportOptionsPlist export.plist
+      - if: env.P12_B64 != ''
+        uses: actions/upload-artifact@v4
+        with: { name: Negocios-ipa-firmado, path: build/ipa/*.ipa }
