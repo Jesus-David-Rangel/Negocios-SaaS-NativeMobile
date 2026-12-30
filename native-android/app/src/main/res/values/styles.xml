@@ -1,0 +1,7 @@
+<resources>
+    <color name="night">#101B30</color>
+    <color name="bg">#F3F7EC</color>
+    <style name="App" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@drawable/splash</item>
+    </style>
+</resources>
