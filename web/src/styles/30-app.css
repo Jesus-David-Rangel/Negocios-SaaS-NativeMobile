@@ -6,3 +6,8 @@
 .nlink{min-height:40px;margin-bottom:6px;font-size:13px;color:var(--color-ink-3);text-decoration:underline}
 .nticket{white-space:normal}.nticket hr{border-top:1px dashed var(--border-color);margin:8px 0}.nc{text-align:center}.nb{font-weight:700}.nbig{font-weight:700;font-size:17px}.nsub{padding-left:14px;font-size:12px;color:var(--color-ink-3)}.nr span:last-child{text-align:right}
 .ncredit{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;padding:28px 20px 8px;font-size:12px;color:var(--color-ink-3)}
+
+/* Capas propias para que abrir un modal no vuelva a pintar las sombras en cada cuadro. No cambia la apariencia. */
+svg[style*="drop-shadow"],
+[role="dialog"],
+[role="alertdialog"] { will-change: transform; }

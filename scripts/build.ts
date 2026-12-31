@@ -31,14 +31,15 @@ const pdf = minify(
   "(function (deps) { var { __toESM, __publicField, require_react, empty_exports, init_empty } = deps;\n" +
     sources("src/lazy", "js").join("") +
     "\nwindow.__pdf = { E, autoTable, poppins_regular_default, poppins_medium_default, poppins_semibold_default };\n})(window.__pdfDeps);",
-).replaceAll("</script", "<\\/script");
+);
 
 writeFileSync(join(out, "app.css"), css);
+writeFileSync(join(out, "pdf.js"), pdf);
 writeFileSync(join(out, "app.js"), minify(sources("src/js", "js").join("")));
 writeFileSync(
   join(out, "index.html"),
   read("src/index.template.html")
     .replace("<!--STYLES-->", () => '<link rel="stylesheet" href="app.css">')
-    .replace("<script><!--APP--></script>", () => `<script type="text/plain" id="nz-pdf">${pdf}</script>\n<script src="app.js"></script>`),
+    .replace("<script><!--APP--></script>", () => '<script src="app.js"></script>'),
 );
 console.log(`web/dist listo (${fonts} fuentes)`);

@@ -12,7 +12,7 @@
     }, groups = [];
     for (let t2 of list.slice(0, limit))
       groups.at(-1)?.[0] !== t2.date && groups.push([t2.date, []]), groups.at(-1)[1].push(t2);
-    let dayNet = (d2) => totals(list.filter((t2) => t2.date === d2)).net;
+    let dayNet = (d2) => totals(onDate(list, d2)).net;
     return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("div", { className: "px-5 pb-32", children: [
       /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)("header", { className: "safe-t pb-3", children: [
         /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("h1", { className: "py-2 font-display text-[30px] font-semibold tracking-tight", children: "Movimientos" }),

@@ -52,7 +52,7 @@
       setTour(null), user && !user.tutorialDone && actions.saveUser({ ...user, tutorialDone: !0 });
     }, nextTour = () => tour !== null && tour < STEPS.length - 1 ? setTour(tour + 1) : (endTour(), fx("success")), practicing = (0, import_react43.useRef)(!1), calm2 = !!data2?.prefs.reduceMotion, body;
     return data2 ? user ? body = /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)(import_jsx_runtime23.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("main", { ref: scroller, className: "scroll absolute inset-0", children: /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)(motion.div, { initial: { opacity: 0, x: 14 }, animate: { opacity: 1, x: 0 }, transition: { duration: 0.22, ease: "easeOut" }, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("main", { ref: scroller, className: "scroll absolute inset-0", children: /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(Once, { id: "tab:" + tab, children: /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)(motion.div, { initial: { opacity: 0, x: 14 }, animate: { opacity: 1, x: 0 }, transition: { duration: 0.22, ease: "easeOut" }, children: [
         tab === "home" && /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(Home, { user, onRegister: (x) => x?.cat === "fiado" ? setTab("fiados") : setDraft(x), onOpenTx: (t2) => setDetail(t2.id), onSeeAll: () => setTab("movs"), onLock: lock, onProfile: () => setTab("store"), onGoal: () => {
           setOpenStore(!0), setTab("store");
         } }),
@@ -62,7 +62,7 @@
         tab === "store" && /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(StoreScreen, { user, openStore, onStoreOpened: () => setOpenStore(!1), onLock: lock, onTour: () => {
           setTab("home"), window.setTimeout(() => setTour(0), 300);
         } })
-      ] }, tab) }),
+      ] }, tab) }, tab) }),
       /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("nav", { "aria-label": "Principal", className: "safe-b pointer-events-none absolute inset-x-0 bottom-0 z-30 px-4", children: /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("div", { className: "glass pointer-events-auto mx-auto flex h-[68px] items-center rounded-full px-2", children: NAV.map((n, i3) => /* @__PURE__ */ (0, import_jsx_runtime23.jsxs)(import_react43.default.Fragment, { children: [
         !1 && /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("button", { type: "button", "aria-label": "Anotar movimiento", onClick: () => {
           fx("open"), setDraft({ type: "in" });
@@ -78,7 +78,7 @@
             },
             className: `relative flex h-[54px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[10.5px] font-semibold transition-colors ${tab === n.id ? "text-white" : "text-ink-2 hover:bg-white/60"}`,
             children: [
-              tab === n.id && /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(motion.span, { layoutId: "nav-pill", transition: spring2, className: "absolute inset-0 rounded-full bg-night" }),
+              tab === n.id && /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(motion.span, { layoutId: "nav-pill", transition: nzSeen.has("tab:" + n.id) ? { duration: 0 } : spring2, className: "absolute inset-0 rounded-full bg-night" }),
               /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("span", { className: "relative", children: /* @__PURE__ */ (0, import_jsx_runtime23.jsx)(Icon2, { name: n.icon, size: 20 }) }),
               /* @__PURE__ */ (0, import_jsx_runtime23.jsx)("span", { className: "relative", children: n.label })
             ]

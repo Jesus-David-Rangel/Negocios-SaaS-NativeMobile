@@ -156,11 +156,20 @@
       };
     }, [open2]), ref;
   }
+  // Cada vista se anima solo la primera vez que se muestra desde que se abre la app.
+  var nzSeen = /* @__PURE__ */ new Set();
+  function Once({ id, children }) {
+    let [seen] = (0, import_react30.useState)(() => nzSeen.has(id));
+    (0, import_react30.useEffect)(() => {
+      nzSeen.add(id);
+    }, [id]);
+    return /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(MotionConfig, { skipAnimations: seen, children });
+  }
   function Sheet({ open: open2, onClose, title, children, full, footer }) {
     useEscape(open2, onClose);
     let ref = useFocusTrap(open2), drag2 = useDragControls();
     return overlay(
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(AnimatePresence, { children: open2 && /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "absolute inset-0 z-40", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(AnimatePresence, { children: open2 && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Once, { id: "sheet:" + title, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "absolute inset-0 z-40", children: [
         /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
           motion.button,
           {
@@ -207,7 +216,7 @@
             ]
           }
         )
-      ] }) })
+      ] }) }, "once") })
     );
   }
   function Dialog({ open: open2, onClose, title, body, icon = "alert", tone: tone2 = "danger", confirm, onConfirm, requireWord }) {
@@ -218,7 +227,7 @@
     }, [open2]);
     let ok = !requireWord || word.trim().toUpperCase() === requireWord;
     return overlay(
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(AnimatePresence, { children: open2 && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(motion.div, { className: "absolute inset-0 z-50 grid place-items-center bg-ink/45 p-6", initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(AnimatePresence, { children: open2 && /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Once, { id: "dialog:" + title, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(motion.div, { className: "absolute inset-0 z-50 grid place-items-center bg-ink/45 p-6", initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, children: /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(
         motion.div,
         {
           ref,
@@ -244,7 +253,7 @@
             ] })
           ]
         }
-      ) }) })
+      ) }) }, "once") })
     );
   }
   var current = null, tId = 0, tTimer, subs = /* @__PURE__ */ new Set(), emit = () => subs.forEach((s2) => s2());
