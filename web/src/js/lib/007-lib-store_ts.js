@@ -54,13 +54,23 @@
   var data = load(), listeners = /* @__PURE__ */ new Set(), getData = () => data, subscribe = (l2) => (listeners.add(l2), () => {
     listeners.delete(l2);
   });
-  function replaceData(next) {
-    data = next;
+  var dirty = !1;
+  // Guarda después de pintar; misma clave y formato. Si la app pasa a segundo plano, guarda ya.
+  function persist() {
+    if (!dirty) return;
+    dirty = !1;
+    let next = data;
     try {
       next ? localStorage.setItem(KEY, JSON.stringify(next)) : localStorage.removeItem(KEY), storageOk = !0;
     } catch {
       storageOk = !1;
     }
+  }
+  window.addEventListener("pagehide", persist), document.addEventListener("visibilitychange", persist);
+  function replaceData(next) {
+    data = next, dirty = !0;
+    // Borrar la tienda se guarda al instante.
+    next ? (requestAnimationFrame(() => setTimeout(persist)), setTimeout(persist, 100)) : persist();
     listeners.forEach((l2) => l2());
   }
   function update(fn) {
@@ -74,7 +84,7 @@
     saveUser: (u2) => update((d2) => ({ users: d2.users.some((x3) => x3.id === u2.id) ? d2.users.map((x3) => x3.id === u2.id ? u2 : x3) : [...d2.users, u2] })),
     removeUser: (id3) => update((d2) => ({ users: d2.users.filter((u2) => u2.id !== id3) })),
     saveCategory: (c2) => update((d2) => ({ categories: d2.categories.some((x3) => x3.id === c2.id) ? d2.categories.map((x3) => x3.id === c2.id ? c2 : x3) : [...d2.categories, c2] }))
-  }, sorted = (tx) => [...tx].sort((a2, b2) => (b2.date + b2.time).localeCompare(a2.date + a2.time) || b2.createdAt - a2.createdAt), totals = (tx) => {
+  }, sorted = (tx) => [...tx].sort((a2, b2) => (a2.date === b2.date ? a2.time === b2.time ? 0 : a2.time < b2.time ? 1 : -1 : a2.date < b2.date ? 1 : -1) || b2.createdAt - a2.createdAt), totals = (tx) => {
     let inc = 0, out = 0;
     for (let t2 of tx) t2.type === "in" ? inc += t2.amount : out += t2.amount;
     return { inc, out, net: inc - out };
