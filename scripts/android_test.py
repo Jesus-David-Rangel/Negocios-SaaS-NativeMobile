@@ -13,8 +13,14 @@ def shot(name):
     open(f"shots/{name}.png", "wb").write(adb("exec-out", "screencap", "-p", raw=True))
 
 def start():
-    m = re.search(r"TotalTime: (\d+)", adb("shell", "am", "start", "-W", "-n", f"{PKG}/.MainActivity"))
-    return int(m.group(1))
+    started = time.monotonic()
+    output = adb("shell", "am", "start", "-W", "-n", f"{PKG}/.MainActivity")
+    m = re.search(r"(?:TotalTime|WaitTime): (\d+)", output)
+    if m:
+        return int(m.group(1))
+    if "Status: ok" in output or "Warning: Activity not started" in output:
+        return round((time.monotonic() - started) * 1000)
+    raise RuntimeError(f"Unable to measure app launch: {output.strip()}")
 
 def pss():
     return int(re.search(r"TOTAL(?: PSS)?:?\s+(\d+)", adb("shell", "dumpsys", "meminfo", PKG)).group(1)) / 1024
