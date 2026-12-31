@@ -118,7 +118,13 @@ def run(apk, tag):
     r["Tamaño APK depuración (KB)"] = os.path.getsize(apk) // 1024
     return r
 
-base, new = run(sys.argv[1], "antes"), run(sys.argv[2], "despues")
+try:
+    base, new = run(sys.argv[1], "antes"), run(sys.argv[2], "despues")
+except BaseException:
+    import traceback
+    shot("fallo"); open("shots/error.txt", "w").write(traceback.format_exc())
+    open("shots/logcat.txt", "w").write(adb("logcat", "-d", "-t", "300"))
+    raise
 rows = ["| Métrica | Antes | Después |", "|---|---|---|"]
 rows += [f"| {k} | {base[k]:.0f} | {new[k]:.0f} |" for k in new if k != "errores"]
 rows += [f"\nErrores: antes {base['errores'][:3]}, después {new['errores'][:3]}"]
