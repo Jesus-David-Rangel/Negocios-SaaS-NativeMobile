@@ -8,6 +8,7 @@
 | Modales y sombras en capas propias | `web/src/styles/30-app.css` | Peor cuadro al abrir Venta: 67 a 33 ms |
 | Índice por fecha y "recientes" sin ordenar todo | `007-lib-store`, `035-screens-Home`, `036-screens-Movements`, `043-lib-report` | Con 8.000 movimientos, Inicio: unos 80 a 60 ms |
 | Icono sin texto | `assets/icon`, `android/app/src/main/res/mipmap-*` | No aplica |
+| Cada pantalla, hoja y diálogo se anima solo la primera vez desde que se abre la app | `ui/015-ui-kit`, `app/052-App` | A los 70 ms del segundo toque la vista ya está en su sitio |
 
 ## Riesgo conocido
 Si Android cierra la app en la fracción de segundo posterior a un cambio, ese último cambio podría perderse.
