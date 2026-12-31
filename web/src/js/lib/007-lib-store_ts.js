@@ -84,7 +84,25 @@
     saveUser: (u2) => update((d2) => ({ users: d2.users.some((x3) => x3.id === u2.id) ? d2.users.map((x3) => x3.id === u2.id ? u2 : x3) : [...d2.users, u2] })),
     removeUser: (id3) => update((d2) => ({ users: d2.users.filter((u2) => u2.id !== id3) })),
     saveCategory: (c2) => update((d2) => ({ categories: d2.categories.some((x3) => x3.id === c2.id) ? d2.categories.map((x3) => x3.id === c2.id ? c2 : x3) : [...d2.categories, c2] }))
-  }, sorted = (tx) => [...tx].sort((a2, b2) => (a2.date === b2.date ? a2.time === b2.time ? 0 : a2.time < b2.time ? 1 : -1 : a2.date < b2.date ? 1 : -1) || b2.createdAt - a2.createdAt), totals = (tx) => {
+  }, sorted = (tx) => [...tx].sort((a2, b2) => (a2.date === b2.date ? a2.time === b2.time ? 0 : a2.time < b2.time ? 1 : -1 : a2.date < b2.date ? 1 : -1) || b2.createdAt - a2.createdAt), dayIndex = new WeakMap(), onDate = (tx, date) => {
+    // Índice por fecha: se arma una vez por versión de la lista (los cambios crean una lista nueva).
+    let m = dayIndex.get(tx);
+    if (!m) {
+      dayIndex.set(tx, m = new Map());
+      for (let t2 of tx) (m.get(t2.date) || m.set(t2.date, []).get(t2.date)).push(t2);
+    }
+    return m.get(date) || [];
+  }, newest = (tx, n) => {
+    // Los n más recientes, en el mismo orden que sorted(), sin ordenar todo el historial.
+    let cmp = (a2, b2) => (a2.date === b2.date ? a2.time === b2.time ? 0 : a2.time < b2.time ? 1 : -1 : a2.date < b2.date ? 1 : -1) || b2.createdAt - a2.createdAt, top = [];
+    for (let t2 of tx) {
+      if (top.length === n && cmp(t2, top[n - 1]) >= 0) continue;
+      let i = top.length;
+      for (; i && cmp(t2, top[i - 1]) < 0; ) i--;
+      top.splice(i, 0, t2), top.length > n && top.pop();
+    }
+    return top;
+  }, totals = (tx) => {
     let inc = 0, out = 0;
     for (let t2 of tx) t2.type === "in" ? inc += t2.amount : out += t2.amount;
     return { inc, out, net: inc - out };

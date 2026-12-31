@@ -191,7 +191,7 @@
       } else {
         let before = [];
         for (let i3 = 1; i3 <= 30 && before.length < 7; i3++) {
-          let v2 = totals(data2.tx.filter((t2) => t2.date === addDays(period, -i3))).inc;
+          let v2 = totals(onDate(data2.tx, addDays(period, -i3))).inc;
           v2 > 0 && before.push(v2);
         }
         if (before.length >= 3) {
