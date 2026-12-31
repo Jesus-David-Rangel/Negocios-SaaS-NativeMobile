@@ -28,8 +28,11 @@ android {
     }
     buildTypes {
         release {
-            minifyEnabled false
-            if (ks) signingConfig signingConfigs.release
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+            // Sin llave propia se firma con la de depuración para que el APK sea instalable.
+            signingConfig ks ? signingConfigs.release : signingConfigs.debug
         }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }

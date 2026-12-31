@@ -1,0 +1,12 @@
+{
+  "name": "negocios",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.2.0",
+  "scripts": {
+    "build": "bun scripts/build.ts",
+    "apk": "bun run build && gradle -p android assembleRelease"
+  },
+  "devDependencies": { "esbuild": "0.23.1" }
+}

@@ -49,6 +49,8 @@ public class MainActivity extends Activity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setTextZoom(100);
+        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0)
+            WebView.setWebContentsDebuggingEnabled(true); // solo para las pruebas automáticas
         web.addJavascriptInterface(new Bridge(), "NegociosNative");
         web.setWebViewClient(new Client());
         web.setWebChromeClient(new Chrome());
@@ -195,13 +197,21 @@ public class MainActivity extends Activity {
             return true;
         }
 
+        private String mime(String path) {
+            if (path.endsWith(".js")) return "text/javascript";
+            if (path.endsWith(".css")) return "text/css";
+            if (path.endsWith(".woff2")) return "font/woff2";
+            return "text/html";
+        }
+
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
             Uri url = request.getUrl();
             if (!HOST.equals(url.getHost())) return null;
+            String path = url.getPath() == null ? "" : url.getPath().substring(1);
             try {
-                if ("/index.html".equals(url.getPath()))
-                    return new WebResourceResponse("text/html", "utf-8", getAssets().open("index.html"));
+                // AssetManager no permite salir de la carpeta de recursos.
+                return new WebResourceResponse(mime(path), "utf-8", getAssets().open(path));
             } catch (IOException e) {
                 // Cae a la respuesta vacía.
             }

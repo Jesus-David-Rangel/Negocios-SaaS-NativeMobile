@@ -13,3 +13,6 @@ ios/build/
 xcuserdata/
 web/node_modules/
 build/
+web/dist/
+node_modules/
+*.jks
